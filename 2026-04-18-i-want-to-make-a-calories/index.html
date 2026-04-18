@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calorie Capture</title>
+    <meta
+      name="description"
+      content="Track meals by photo and text, estimate calories with AI, and stay within your daily calorie quota."
+    />
+    <meta name="theme-color" content="#bf5f2f" />
+    <meta property="og:title" content="Calorie Capture" />
+    <meta
+      property="og:description"
+      content="A photo and text based calorie journal with day-wise tracking and AI estimates."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar card">
+        <div class="brand">
+          <p class="eyebrow">Smart food journal</p>
+          <h1>Calorie Capture</h1>
+          <p class="muted">
+            Save meals by photo and text, review them day-wise, and stay inside
+            your calorie budget.
+          </p>
+        </div>
+
+        <section class="quota-panel">
+          <div class="section-heading">
+            <h2>Daily Quota</h2>
+            <span id="selectedDateBadge" class="pill"></span>
+          </div>
+          <form id="quotaForm" class="stack">
+            <label>
+              Default quota
+              <input
+                id="defaultQuota"
+                name="defaultQuota"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="2000"
+                required
+              />
+            </label>
+            <label>
+              Custom quota for selected day
+              <input
+                id="dayQuota"
+                name="dayQuota"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Optional override"
+              />
+            </label>
+            <div class="button-row">
+              <button type="submit">Save quota</button>
+              <button type="button" id="clearDayQuota" class="ghost">
+                Clear day quota
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="history-panel">
+          <div class="section-heading">
+            <h2>Days</h2>
+            <label class="compact">
+              Pick date
+              <input id="datePicker" type="date" />
+            </label>
+          </div>
+          <div id="dayList" class="day-list"></div>
+        </section>
+      </aside>
+
+      <main class="main-panel">
+        <section class="hero card">
+          <div>
+            <p class="eyebrow">Day-wise overview</p>
+            <h2 id="heroTitle">Today</h2>
+            <p id="heroSubtitle" class="muted">
+              Your meals, calories, and remaining budget for the selected day.
+            </p>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <span class="metric-label">Consumed</span>
+              <strong id="consumedCalories">0</strong>
+              <span class="metric-unit">kcal</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Remaining</span>
+              <strong id="remainingCalories">0</strong>
+              <span class="metric-unit">kcal</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Entries</span>
+              <strong id="entryCount">0</strong>
+              <span class="metric-unit">meals</span>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-labels">
+              <span id="quotaLabel">Quota 0 kcal</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <article class="card form-card">
+            <div class="section-heading">
+              <h2>Add Meal</h2>
+              <span class="pill">Photo + text</span>
+            </div>
+            <form id="entryForm" class="stack">
+              <label>
+                Date
+                <input id="entryDate" name="date" type="date" required />
+              </label>
+              <label>
+                Meal title
+                <input
+                  id="mealTitle"
+                  name="title"
+                  type="text"
+                  placeholder="Paneer sandwich"
+                  required
+                />
+              </label>
+              <label>
+                Description
+                <textarea
+                  id="mealDescription"
+                  name="description"
+                  rows="4"
+                  placeholder="Include ingredients, portion size, or notes."
+                  required
+                ></textarea>
+              </label>
+              <label>
+                Calories
+                <input
+                  id="mealCalories"
+                  name="calories"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="350"
+                  required
+                />
+              </label>
+              <label>
+                Meal photo
+                <input
+                  id="mealPhoto"
+                  name="photo"
+                  type="file"
+                  accept="image/*"
+                />
+              </label>
+              <div id="photoPreview" class="photo-preview empty">
+                No photo selected
+              </div>
+              <div class="button-row">
+                <button type="button" id="estimateButton" class="ghost">
+                  Estimate calories with AI
+                </button>
+                <span id="estimateStatus" class="helper-text">
+                  Add a photo, description, or both for a smarter estimate.
+                </span>
+              </div>
+              <div id="estimateResult" class="estimate-card" hidden>
+                <div class="estimate-topline">
+                  <div>
+                    <p class="eyebrow">AI suggestion</p>
+                    <h3 id="estimateMealName">Meal estimate</h3>
+                  </div>
+                  <span id="estimateConfidence" class="pill"></span>
+                </div>
+                <strong id="estimateCalories" class="estimate-calories">0 kcal</strong>
+                <p id="estimateSummary" class="muted"></p>
+                <p id="estimateReasoning" class="estimate-reasoning"></p>
+                <div class="button-row">
+                  <button type="button" id="applyEstimateButton">
+                    Use this estimate
+                  </button>
+                  <button
+                    type="button"
+                    id="dismissEstimateButton"
+                    class="ghost"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+              <button type="submit">Save meal entry</button>
+            </form>
+          </article>
+
+          <article class="card entries-card">
+            <div class="section-heading">
+              <h2>Meals for <span id="entriesHeadingDate"></span></h2>
+              <span id="entriesHeadingCount" class="pill">0 meals</span>
+            </div>
+            <div id="entriesEmpty" class="empty-state">
+              No meals logged for this day yet.
+            </div>
+            <div id="entriesList" class="entries-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="entryTemplate">
+      <article class="entry-item">
+        <div class="entry-media-wrap">
+          <img class="entry-media" alt="Meal preview" />
+        </div>
+        <div class="entry-content">
+          <div class="entry-topline">
+            <h3 class="entry-title"></h3>
+            <span class="entry-calories"></span>
+          </div>
+          <p class="entry-description"></p>
+          <div class="entry-actions">
+            <span class="entry-time pill"></span>
+            <button type="button" class="ghost danger entry-delete">
+              Delete
+            </button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
